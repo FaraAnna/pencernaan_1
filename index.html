@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Interaktif: Sistem Pencernaan Manusia</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Pulsing animation for hotspots */
+        @keyframes custom-pulse {
+            0%, 100% {
+                transform: scale(1) translate(-50%, -50%);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            50% {
+                transform: scale(1.15) translate(-50%, -50%);
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+        }
+        
+        .pulse-hotspot {
+            transform-origin: top left;
+            animation: custom-pulse 2s infinite ease-in-out;
+        }
+
+        .pulse-hotspot-active {
+            animation: none !important;
+            transform: scale(1.2) translate(-50%, -50%) !important;
+            box-shadow: 0 0 0 12px rgba(16, 185, 129, 0.3) !important;
+        }
+
+        /* Aspect ratio lock for responsive image overlay mapping */
+        .image-container {
+            position: relative;
+            width: 100%;
+            /* 1000x1500 dimension represents aspect-ratio 2:3 */
+            aspect-ratio: 2 / 3; 
+        }
+
+        /* Custom scrollbar for info panel */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Header / Navigasi -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-red-500 text-white p-2.5 rounded-xl shadow-md shadow-red-100 flex items-center justify-center">
+                    <i class="fa-solid fa-heart-pulse text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Sistem Pencernaan Manusia</h1>
+                    <p class="text-xs text-slate-500 font-medium">Sains & Anatomi Fizikal Interaktif</p>
+                </div>
+            </div>
+            
+            <!-- Tukar Mod Aplikasi -->
+            <div class="flex bg-slate-100 p-1 rounded-xl">
+                <button id="btn-mode-belajar" onclick="tukarMod('belajar')" class="px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-300 flex items-center gap-2 bg-white text-slate-900 shadow-sm">
+                    <i class="fa-solid fa-book-open text-red-500"></i> Mod Pembelajaran
+                </button>
+                <button id="btn-mode-kuiz" onclick="tukarMod('kuiz')" class="px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-300 flex items-center gap-2 text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-gamepad"></i> Mod Kuiz Minda
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kandungan Utama -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Panel Kiri: Gambar Anatomi dengan Hotspot -->
+        <div class="w-full lg:w-5/12 xl:w-5/12 flex flex-col items-center">
+            <div class="bg-white rounded-2xl p-4 shadow-md border border-slate-200/80 w-full max-w-[500px]">
+                <div class="relative w-full overflow-hidden rounded-xl bg-[#FAF6F0] shadow-inner image-container">
+                    
+                    <!-- Gambar Latar Belakang Anatomi Utama -->
+                    <img 
+                        src="https://iili.io/C1YyWmX.png" 
+                        alt="Anatomi Sistem Pencernaan" 
+                        class="w-full h-full object-cover select-none"
+                        loading="lazy"
+                    >
+
+                    <!-- Lapisan Butang Hotspot (Diposisikan tepat mengikut nombor asal pada gambar) -->
+                    <!-- 1. Mulut -->
+                    <button onclick="pilihOrgan(1)" id="hotspot-1" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 21%; left: 38%;"></button>
+                    
+                    <!-- 2. Kelenjar Liur -->
+                    <button onclick="pilihOrgan(2)" id="hotspot-2" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 18.2%; left: 53%;"></button>
+                    
+                    <!-- 3. Farinks -->
+                    <button onclick="pilihOrgan(3)" id="hotspot-3" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 24.5%; left: 48.2%;"></button>
+                    
+                    <!-- 4. Esofagus -->
+                    <button onclick="pilihOrgan(4)" id="hotspot-4" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 38.5%; left: 51.5%;"></button>
+                    
+                    <!-- 5. Hati -->
+                    <button onclick="pilihOrgan(5)" id="hotspot-5" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 55%; left: 37%;"></button>
+                    
+                    <!-- 6. Perut -->
+                    <button onclick="pilihOrgan(6)" id="hotspot-6" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 58.5%; left: 62%;"></button>
+                    
+                    <!-- 7. Pankreas -->
+                    <button onclick="pilihOrgan(7)" id="hotspot-7" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 66.5%; left: 54.5%;"></button>
+                    
+                    <!-- 8. Usus Kecil -->
+                    <button onclick="pilihOrgan(8)" id="hotspot-8" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 76.5%; left: 50%;"></button>
+                    
+                    <!-- 9. Usus Besar -->
+                    <button onclick="pilihOrgan(9)" id="hotspot-9" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 75%; left: 31.5%;"></button>
+                    
+                    <!-- 10. Rektum -->
+                    <button onclick="pilihOrgan(10)" id="hotspot-10" class="absolute w-8 h-8 rounded-full bg-red-500/90 border-2 border-white text-white font-bold text-sm flex items-center justify-center shadow-lg transition-all duration-300 focus:outline-none hover:scale-110 active:scale-95 pulse-hotspot" style="top: 89.5%; left: 49.5%;"></button>
+
+                </div>
+                <div class="mt-3 text-center text-xs text-slate-400 font-medium flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-circle-info"></i> Sentuh atau klik nombor berwarna merah pada diagram.
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Kanan: Maklumat Dinamik / Mod Kuiz -->
+        <div class="w-full lg:w-7/12 xl:w-7/12 flex flex-col gap-6">
+
+            <!-- KAD PEMBELAJARAN (Paparan Default) -->
+            <div id="panel-belajar" class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 flex-grow flex flex-col min-h-[500px]">
+                
+                <!-- Tiada Organ Terpilih / Sila Pilih Keadaan Sedia Ada -->
+                <div id="belajar-placeholder" class="flex-grow flex flex-col items-center justify-center text-center p-8">
+                    <div class="w-24 h-24 rounded-full bg-red-50 flex items-center justify-center mb-4 text-red-400 animate-bounce">
+                        <i class="fa-solid fa-hand-pointer text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Terokai Sistem Pencernaan Anda</h3>
+                    <p class="text-sm text-slate-500 max-w-md">Klik pada mana-mana nombor hotspot di atas diagram manusia untuk melihat nama organ, proses pencernaan mekanikal, kimia, serta peranan organ tersebut dengan lebih mendalam.</p>
+                    
+                    <!-- Senarai Pantas Butang -->
+                    <div class="mt-8 flex flex-wrap justify-center gap-2 max-w-lg">
+                        <button onclick="pilihOrgan(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">1. Mulut</button>
+                        <button onclick="pilihOrgan(2)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">2. Kelenjar Liur</button>
+                        <button onclick="pilihOrgan(3)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">3. Farinks</button>
+                        <button onclick="pilihOrgan(4)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">4. Esofagus</button>
+                        <button onclick="pilihOrgan(5)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">5. Hati</button>
+                        <button onclick="pilihOrgan(6)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">6. Perut</button>
+                        <button onclick="pilihOrgan(7)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">7. Pankreas</button>
+                        <button onclick="pilihOrgan(8)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">8. Usus Kecil</button>
+                        <button onclick="pilihOrgan(9)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">9. Usus Besar</button>
+                        <button onclick="pilihOrgan(10)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 transition">10. Rektum</button>
+                    </div>
+                </div>
+
+                <!-- Paparan Maklumat Organ Dinamik -->
+                <div id="belajar-content" class="hidden flex-grow flex flex-col">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                        <div class="flex items-center gap-4">
+                            <span id="organ-badge" class="w-12 h-12 bg-red-500 text-white rounded-xl font-extrabold text-xl flex items-center justify-center shadow-md"></span>
+                            <div>
+                                <span class="text-xs font-semibold text-red-500 uppercase tracking-widest">Label Organ</span>
+                                <h2 id="organ-nama" class="text-2xl font-extrabold text-slate-900 leading-tight"></h2>
+                            </div>
+                        </div>
+                        <button onclick="resetPemilihan()" class="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-50 rounded-lg transition" title="Tutup Maklumat">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="space-y-6 flex-grow custom-scroll overflow-y-auto pr-1 max-h-[450px]">
+                        
+                        <!-- Peranan Utama -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex gap-4 items-start">
+                            <div class="p-2.5 bg-white text-emerald-500 rounded-xl shadow-sm">
+                                <i class="fa-solid fa-circle-nodes text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-800">Peranan Utama</h4>
+                                <p id="organ-fungsi" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <!-- Struktur Dua Jenis Pencernaan -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- Pencernaan Mekanikal -->
+                            <div class="bg-orange-50/50 rounded-2xl p-5 border border-orange-100 flex flex-col h-full">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-teeth"></i></span>
+                                    <h4 class="text-sm font-extrabold text-orange-900">Pencernaan Mekanikal</h4>
+                                </div>
+                                <p id="organ-mekanikal" class="text-xs text-orange-800/90 leading-relaxed flex-grow"></p>
+                            </div>
+
+                            <!-- Pencernaan Kimia -->
+                            <div class="bg-blue-50/50 rounded-2xl p-5 border border-blue-100 flex flex-col h-full">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-flask"></i></span>
+                                    <h4 class="text-sm font-extrabold text-blue-900">Pencernaan Kimia</h4>
+                                </div>
+                                <p id="organ-kimia" class="text-xs text-blue-800/90 leading-relaxed flex-grow"></p>
+                            </div>
+
+                        </div>
+
+                        <!-- Info Berguna / Proses Kim -->
+                        <div id="organ-infotambahan-box" class="bg-purple-50 rounded-2xl p-4 border border-purple-100 flex gap-4 items-start hidden">
+                            <div class="p-2.5 bg-white text-purple-600 rounded-xl shadow-sm">
+                                <i class="fa-solid fa-lightbulb text-xl animate-pulse"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-800">Nota Tambahan & Biokimia</h4>
+                                <p id="organ-infotambahan" class="text-xs text-purple-950 mt-1 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- KAD MOD KUIZ (Tersembunyi secara lalai) -->
+            <div id="panel-kuiz" class="hidden bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 flex-grow flex flex-col min-h-[500px]">
+                
+                <!-- Pembuka Mod Kuiz -->
+                <div id="kuiz-mula" class="flex-grow flex flex-col items-center justify-center text-center p-6">
+                    <div class="w-24 h-24 rounded-full bg-indigo-50 flex items-center justify-center mb-4 text-indigo-500 shadow-inner">
+                        <i class="fa-solid fa-graduation-cap text-4xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Sedia Uji Pengetahuan Anda?</h3>
+                    <p class="text-sm text-slate-500 max-w-sm mb-6">Uji kefahaman anatomi dan proses pencernaan anda dengan kuiz interaktif. Anda perlu memadankan proses fungsi kepada label nombor yang betul!</p>
+                    <button onclick="mulaKuiz()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-100 transition-all duration-300 transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-play mr-2"></i> Mulakan Kuiz Sekarang
+                    </button>
+                </div>
+
+                <!-- Antaramuka Menjawab Kuiz -->
+                <div id="kuiz-aktif" class="hidden flex-grow flex flex-col justify-between">
+                    <div>
+                        <!-- Maklumat Atas Kuiz -->
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                            <div>
+                                <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Cabaran Minda</span>
+                                <h3 class="text-lg font-extrabold text-slate-800">Soalan <span id="kuiz-index">1</span>/5</h3>
+                            </div>
+                            <div class="flex gap-4">
+                                <span class="text-sm font-medium text-slate-500">Skor: <strong id="kuiz-skor" class="text-emerald-500">0</strong></span>
+                                <button onclick="tutupKuiz()" class="text-xs font-semibold text-slate-400 hover:text-slate-600 transition">Keluar Kuiz</button>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-6">
+                            <div id="kuiz-progress" class="bg-indigo-500 h-full transition-all duration-300" style="width: 20%;"></div>
+                        </div>
+
+                        <!-- Kad Arahan Soalan -->
+                        <div class="bg-indigo-50/50 border border-indigo-100 rounded-2xl p-5 mb-6 text-center shadow-sm">
+                            <p class="text-xs text-indigo-600 font-bold uppercase tracking-widest mb-1">Cari Organ Yang Betul!</p>
+                            <h2 id="kuiz-soalan" class="text-lg font-bold text-slate-900 leading-relaxed"></h2>
+                        </div>
+
+                        <!-- Arahan Interaksi -->
+                        <div class="text-center p-3 border-2 border-dashed border-indigo-200 bg-indigo-50/20 rounded-xl mb-6">
+                            <p class="text-xs text-indigo-950 font-semibold flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-location-crosshairs text-indigo-500 animate-ping"></i> Sila tekan nombor organ yang sepadan pada diagram anatomi di sebelah kiri!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Panel Maklum Balas Kuiz (Interaktif Betul/Salah) -->
+                    <div id="kuiz-feedback" class="hidden rounded-xl p-4 flex items-center gap-3 transition duration-300 transform scale-95 opacity-0">
+                        <span id="feedback-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-lg shadow-md"></span>
+                        <div>
+                            <h4 id="feedback-title" class="text-sm font-extrabold"></h4>
+                            <p id="feedback-desc" class="text-xs"></p>
+                        </div>
+                    </div>
+
+                    <!-- Butang Tindakan Seterusnya -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+                        <button id="btn-next" onclick="soalanSeterusnya()" class="hidden px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-md transition flex items-center gap-2">
+                            Soalan Seterusnya <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Kad keputusan Akhir Kuiz -->
+                <div id="kuiz-tamat" class="hidden flex-grow flex flex-col items-center justify-center text-center p-6">
+                    <div id="medal-container" class="w-24 h-24 rounded-full flex items-center justify-center mb-4 text-white text-4xl shadow-lg"></div>
+                    <h3 id="score-heading" class="text-2xl font-extrabold text-slate-900 mb-2"></h3>
+                    <p id="score-comment" class="text-sm text-slate-500 max-w-sm mb-6"></p>
+                    
+                    <div class="flex gap-4">
+                        <button onclick="mulaKuiz()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg transition">
+                            <i class="fa-solid fa-rotate-left"></i> Cuba Lagi
+                        </button>
+                        <button onclick="tukarMod('belajar')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
+                            Kembali Belajar
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Modal Pop-Up Khas (Untuk tontonan ringkas jika moden desktop di-klik) -->
+    <div id="popup-modal" class="fixed inset-0 bg-slate-900/60 z-50 backdrop-blur-sm flex items-center justify-center hidden p-4 transition-opacity duration-300 opacity-0">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-red-50 to-white">
+                <div class="flex items-center gap-3">
+                    <span id="modal-badge" class="w-10 h-10 bg-red-500 text-white font-extrabold rounded-lg flex items-center justify-center shadow-md"></span>
+                    <h3 id="modal-title" class="text-lg font-extrabold text-slate-900"></h3>
+                </div>
+                <button onclick="tutupPopup()" class="text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-100 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <!-- Isi Modal -->
+            <div class="p-6 overflow-y-auto space-y-4 custom-scroll text-sm">
+                <div>
+                    <h4 class="font-extrabold text-slate-700 mb-1">Peranan Utama:</h4>
+                    <p id="modal-fungsi" class="text-slate-600 leading-relaxed"></p>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-3 pt-2">
+                    <div class="p-4 bg-orange-50 rounded-xl border border-orange-100">
+                        <span class="font-extrabold text-orange-950 text-xs uppercase tracking-wider block mb-1">Pencernaan Mekanikal:</span>
+                        <p id="modal-mekanikal" class="text-orange-900 text-xs leading-relaxed"></p>
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                        <span class="font-extrabold text-blue-950 text-xs uppercase tracking-wider block mb-1">Pencernaan Kimia:</span>
+                        <p id="modal-kimia" class="text-blue-900 text-xs leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div id="modal-infotambahan-box" class="p-4 bg-purple-50 rounded-xl border border-purple-100 hidden">
+                    <span class="font-extrabold text-purple-950 text-xs uppercase tracking-wider block mb-1">Nota Tambahan:</span>
+                    <p id="modal-infotambahan" class="text-purple-900 text-xs leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button onclick="tutupPopup()" class="px-5 py-2 bg-slate-950 text-white font-bold rounded-lg hover:bg-slate-800 transition text-xs">Faham!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center sm:px-6 lg:px-8">
+            <p class="text-xs text-slate-400 font-medium">Bahan Interaktif Pendidikan Biologi & Anatomi &copy; 2026. Direka bentuk khas dengan bantuan visual.</p>
+        </div>
+    </footer>
+
+    <!-- Logik Pengaturcaraan JavaScript -->
+    <script>
+        // Pangkalan Data Organ Pencernaan
+        const organData = {
+            1: {
+                id: 1,
+                nama: "Mulut (Mouth)",
+                fungsi: "Pintu masuk utama makanan di mana pencernaan fizikal dan pemecahan kanji (karbohidrat) bermula.",
+                mekanikal: "Gigi memotong, memecah, dan mengunyah makanan menjadi cebisan yang lebih kecil bagi menambahkan luas permukaan, manakala lidah diguna untuk menggaul makanan dengan air liur.",
+                kimia: "Kelenjar liur merembeskan saliva yang mengandungi enzim <strong>amilase air liur</strong>. Enzim ini mula menghidrolisis kanji kepada <strong>maltosa</strong> dalam pH 6.5 - 7.5.",
+                infoTambahan: "Kunyah makanan dengan baik bagi membentuk <strong>bolus</strong>, iaitu bebola bulat lembut yang licin untuk memudahkan laluan makanan meluncur lancar ke esofagus semasa menelan tanpa melukakan saluran kerongkong."
+            },
+            2: {
+                id: 2,
+                nama: "Kelenjar Liur (Salivary Glands)",
+                fungsi: "Kelenjar eksokrin utama yang bertugas merembeskan air liur ke dalam rongga mulut bagi memulakan sistem penghadaman.",
+                mekanikal: "Tiada pencernaan mekanikal secara langsung oleh kelenjar ini, tetapi cecair yang dirembeskan bertindak sebagai pelincir fizikal bagi memudahkan pergerakan lidah.",
+                kimia: "Merembeskan air liur yang kaya dengan enzim <strong>amilase air liur</strong>, air, mukus, dan enzim lisozim (untuk perlindungan antibakteria awal). Air liur ini menukarkan kanji menjadi maltosa.",
+                infoTambahan: "Terdapat tiga pasang kelenjar liur utama pada tubuh kita: Kelenjar Parotid (terbesar, berhampiran telinga), Kelenjar Submandibular (di bawah rahang), dan Kelenjar Sublingual (di bawah lidah)."
+            },
+            3: {
+                id: 3,
+                nama: "Farinks (Pharynx)",
+                fungsi: "Saluran silang berbentuk corong yang menjadi laluan bersama bagi makanan (ke esofagus) dan udara (ke trakea).",
+                mekanikal: "Fizikal otot menolak bolus ke bawah ketika refleks menelan berlaku. Pada saat ini, otot farinks mengecut.",
+                kimia: "Tiada sebarang pencernaan kimia atau rembesan enzim biokimia berlaku di bahagian farinks ini.",
+                infoTambahan: "<strong>Sistem Katup Pintar:</strong> Semasa menelan, struktur rawan fleksibel yang dipanggil <strong>epiglotis</strong> akan menutup pembukaan laring (saluran udara). Ini menghalang bolus daripada tersasar masuk ke dalam saluran pernafasan yang boleh menyebabkan tercekik!"
+            },
+            4: {
+                id: 4,
+                nama: "Esofagus (Esophagus)",
+                fungsi: "Tiub berotot licin sepanjang lebih kurang 25 cm yang menghubungkan farinks secara terus ke bahagian perut.",
+                mekanikal: "Makanan digerakkan secara aktif ke bawah melalui dinding otot esofagus yang menjalankan proses pengecutan dan pengenduran secara beritma yang dikenali sebagai gerakan <strong>peristalsis</strong>.",
+                kimia: "Tiada pencernaan kimia yang bermula atau dihasilkan di sini. Namun begitu, pencernaan kanji daripada amilase liur yang terbawa di dalam bolus masih boleh diteruskan secara minimum semasa melaluinya.",
+                infoTambahan: "Peristalsis sangat kuat sehinggakan makanan tetap akan sampai ke perut walaupun anda sedang makan dalam keadaan terbalik (kepala di bawah, kaki di atas)!"
+            },
+            5: {
+                id: 5,
+                nama: "Hati (Liver)",
+                fungsi: "Kilang biokimia badan yang menghasilkan cecair <strong>hempedu</strong> (bile) untuk membantu penghadaman lipid (lemak).",
+                mekanikal: "Hempedu yang dihasilkan oleh hati dikumpulkan dan disimpan di dalam pundi hempedu terlebih dahulu sebelum dialirkan ke duodenum untuk <strong>mengemulsikan lemak</strong> (memecahkan globul lemak besar kepada titisan mikro yang halus) untuk menambah luas permukaan untuk tindakan enzim lipase.",
+                kimia: "Hati tidak merembeskan sebarang enzim pencernaan langsung, namun cecair hempedu yang bersifat alkali membantu meneutralkan asid gastrik dari perut.",
+                infoTambahan: "Selain membantu mencerna lemak, hati juga bertugas menapis toksik dalam darah, menyimpan glikogen (simpanan tenaga), dan memproses nutrien yang diserap dari usus kecil."
+            },
+            6: {
+                id: 6,
+                nama: "Perut (Stomach)",
+                fungsi: "Organ berotot tebal berbentuk J yang bertindak sebagai tangki simpanan makanan, mencerna protein, serta menghasilkan asid kuat.",
+                mekanikal: "Dinding otot perut mengecut dengan kuat (tindakan 'churning') untuk mengisar makanan fizikal dan menggaulnya dengan jus gastrik.",
+                kimia: "Merembeskan <strong>jus gastrik</strong> yang mengandungi:<br>1. <strong>Asid Hidroklorik (HCl)</strong>: Menyediakan medium berasid (pH 1.5 - 2.0) yang sesuai untuk enzim, mengaktifkan pepsinogen kepada pepsin, dan membunuh bakteria.<br>2. <strong>Pepsin</strong>: Menghidrolisis protein menjadi rantai polipeptida yang lebih pendek.",
+                infoTambahan: "Makanan yang diisir halus bersama jus gastrik bertukar menjadi separa cecair pekat berasid yang dipanggil <strong>kim (chyme)</strong> sebelum dilepaskan sedikit demi sedikit ke usus kecil."
+            },
+            7: {
+                id: 7,
+                nama: "Pankreas (Pancreas)",
+                fungsi: "Kelenjar organ penting yang merembeskan cecair pencernaan utama (jus pankreas) ke dalam duodenum (bahagian pertama usus kecil).",
+                mekanikal: "Tiada pencernaan mekanikal oleh organ ini secara langsung.",
+                kimia: "Jus pankreas yang dirembeskan mengandungi natrium hidrogen karbonat (peneutral asid) dan tiga jenis enzim pencernaan utama:<br>1. <strong>Amilase Pankreas</strong> (Kanji &rarr; Maltosa)<br>2. <strong>Tripsin</strong> (Polipeptida &rarr; Peptida)<br>3. <strong>Lipase Pankreas</strong> (Lipid/Lemak &rarr; Asid Lemak + Gliserol)",
+                infoTambahan: "Pankreas juga berfungsi sebagai kelenjar endokrin yang merembeskan hormon insulin dan glukagon terus ke dalam sistem peredaran darah bagi mengawal atur kadar gula (glukosa) darah kita."
+            },
+            8: {
+                id: 8,
+                nama: "Usus Kecil (Small Intestine)",
+                fungsi: "Tempat utama di mana semua pencernaan makanan selesai sepenuhnya dan nutrien diserap masuk ke dalam sistem pengaliran darah.",
+                mekanikal: "Gerakan peristalsis dan proses segmentasi secara berterusan membantu menggerakkan dan mencampurkan kim dengan cecair pencernaan.",
+                kimia: "Di duodenum dan ileum, jus usus bertindak melengkapkan pencernaan kimia:<br>1. <strong>Maltase</strong> (Maltosa &rarr; Glukosa)<br>2. <strong>Erepsin</strong> (Peptida &rarr; Asid Amino)<br>3. <strong>Lipase</strong> (Baki Lemak &rarr; Asid Lemak & Gliserol)",
+                infoTambahan: "Dinding dalaman usus kecil dilitupi berjuta-juta unjuran halus seperti jari yang dipanggil <strong>vili (villi)</strong>. Vili memaksimumkan luas permukaan untuk penyerapan nutrien yang pantas dan efisien ke dalam kapilari darah dan lakteal."
+            },
+            9: {
+                id: 9,
+                nama: "Usus Besar (Large Intestine)",
+                fungsi: "Bahagian yang menerima sisa makanan yang tidak tercerna (seperti serat/selulosa) daripada usus kecil untuk diproses menjadi najis.",
+                mekanikal: "Gerakan peristalsis yang perlahan menggerakkan sisa buangan di sepanjang kolon.",
+                kimia: "Tiada rembesan enzim pencernaan berlaku di sini. Walau bagaimanapun, populasi bakteria simbiotik (mikrobiom kolon) bertindak ke atas sisa dengan menghasilkan Vitamin K dan Vitamin B tertentu.",
+                infoTambahan: "Fungsi utama usus besar adalah **menyerap semula air, garam mineral, dan vitamin** daripada bahan buangan cecair tadi. Penyerapan ini menukarkan sisa cair menjadi separa pepejal yang dipanggil tinja (najis)."
+            },
+            10: {
+                id: 10,
+                nama: "Rektum (Rectum)",
+                fungsi: "Bahagian takungan berotot sepanjang kira-kira 12-15 cm di penghujung usus besar yang bertindak sebagai tempat pengumpulan tinja.",
+                mekanikal: "Dinding rektum akan meregang apabila dipenuhi najis. Ini mencetuskan impuls saraf yang menghantar isyarat ke otak (refleks penyahtinjaan).",
+                kimia: "Tiada sebarang proses pencernaan kimia yang berlaku di bahagian rektum ini.",
+                infoTambahan: "Apabila bersedia, tinja akan dikeluarkan daripada tubuh menerusi otot pencerut dubur (anal sphincter) di bahagian luar melalui proses perkumuhan penyahtinjaan (defekasi)."
+            }
+        };
+
+        // Bank Soalan Kuiz (Set 5 Soalan Rawak)
+        const semuaSoalan = [
+            {
+                tanya: "Di manakah berlakunya penyerapan semula air dan garam mineral daripada sisa makanan tak tercerna untuk membentuk tinja?",
+                jawapanBetul: 9 // Usus Besar
+            },
+            {
+                tanya: "Organ manakah yang menghasilkan cecair hempedu bagi tujuan mengemulsikan titisan lemak besar kepada yang lebih kecil?",
+                jawapanBetul: 5 // Hati
+            },
+            {
+                tanya: "Di manakah terletaknya asid hidroklorik (HCl) serta tindakan enzim Pepsin untuk memulakan pencernaan protein?",
+                jawapanBetul: 6 // Perut
+            },
+            {
+                tanya: "Di manakah bermulanya proses pencernaan mekanikal (oleh gigi) dan kimia kanji oleh amilase air liur?",
+                jawapanBetul: 1 // Mulut
+            },
+            {
+                tanya: "Namakan tiub berotot yang menggerakkan bolus makanan ke bawah menerusi proses peristalsis tanpa menjalankan sebarang pencernaan kimia.",
+                jawapanBetul: 4 // Esofagus
+            },
+            {
+                tanya: "Organ manakah yang berfungsi merembeskan jus pankreas yang kaya dengan enzim tripsin, amilase pankreas, dan lipase?",
+                jawapanBetul: 7 // Pankreas
+            },
+            {
+                tanya: "Struktur manakah yang bertanggungjawab sepenuhnya dalam proses penyerapan nutrien ringkas menerusi vili ke dalam sistem kapilari darah?",
+                jawapanBetul: 8 // Usus Kecil
+            },
+            {
+                tanya: "Di manakah tempat takungan dan penyimpanan sementara bagi tinja (najis) sebelum ia disingkirkan keluar melalui dubur?",
+                jawapanBetul: 10 // Rektum
+            },
+            {
+                tanya: "Kelenjar manakah yang merembeskan air liur yang mengandungi enzim pencernaan kanji di dalam rongga mulut?",
+                jawapanBetul: 2 // Kelenjar Liur
+            },
+            {
+                tanya: "Kawasan persimpangan tekak yang menempatkan epiglotis untuk menghalang makanan daripada memasuki saluran pernafasan dipanggil...",
+                jawapanBetul: 3 // Farinks
+            }
+        ];
+
+        // Keadaan Aplikasi (App States)
+        let modSemasa = 'belajar'; // 'belajar' atau 'kuiz'
+        let organDipilih = null;
+        
+        // Pembolehubah Kuiz
+        let kuizSoalanDipilih = [];
+        let soalanIndexSemasa = 0;
+        let skorKuiz = 0;
+        let sediaMenjawab = false;
+
+        // Fungsi Tukar Mod Utama
+        function tukarMod(mod) {
+            modSemasa = mod;
+            
+            // UI Button styling update
+            const btnBelajar = document.getElementById('btn-mode-belajar');
+            const btnKuiz = document.getElementById('btn-mode-kuiz');
+            
+            const panelBelajar = document.getElementById('panel-belajar');
+            const panelKuiz = document.getElementById('panel-kuiz');
+
+            if (mod === 'belajar') {
+                btnBelajar.className = "px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-300 flex items-center gap-2 bg-white text-slate-900 shadow-sm";
+                btnKuiz.className = "px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-300 flex items-center gap-2 text-slate-500 hover:text-slate-800";
+                
+                panelBelajar.classList.remove('hidden');
+                panelKuiz.classList.add('hidden');
+                
+                resetPemilihan();
+            } else {
+                btnKuiz.className = "px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-300 flex items-center gap-2 bg-white text-slate-900 shadow-sm";
+                btnBelajar.className = "px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-300 flex items-center gap-2 text-slate-500 hover:text-slate-800";
+                
+                panelKuiz.classList.remove('hidden');
+                panelBelajar.classList.add('hidden');
+                
+                tutupKuiz(); // Sediakan skrin permulaan kuiz
+            }
+        }
+
+        // FUNGSI MOD BELAJAR
+        function pilihOrgan(no) {
+            // Uruskan hotspot active classes
+            nyahaktifkanSemuaHotspot();
+            
+            const targetHotspot = document.getElementById(`hotspot-${no}`);
+            if (targetHotspot) {
+                targetHotspot.classList.add('pulse-hotspot-active');
+                targetHotspot.classList.remove('bg-red-500/90', 'pulse-hotspot');
+                targetHotspot.classList.add('bg-emerald-500', 'border-emerald-100');
+            }
+
+            if (modSemasa === 'belajar') {
+                organDipilih = no;
+                const data = organData[no];
+                
+                // Kemas kini paparan panel kanan (Desktop view)
+                document.getElementById('belajar-placeholder').classList.add('hidden');
+                document.getElementById('belajar-content').classList.remove('hidden');
+                
+                document.getElementById('organ-badge').textContent = no;
+                document.getElementById('organ-nama').textContent = data.nama;
+                document.getElementById('organ-fungsi').textContent = data.fungsi;
+                document.getElementById('organ-mekanikal').innerHTML = data.mekanikal;
+                document.getElementById('organ-kimia').innerHTML = data.kimia;
+                
+                const infoTambahanBox = document.getElementById('organ-infotambahan-box');
+                if(data.infoTambahan) {
+                    infoTambahanBox.classList.remove('hidden');
+                    document.getElementById('organ-infotambahan').textContent = data.infoTambahan;
+                } else {
+                    infoTambahanBox.classList.add('hidden');
+                }
+
+                // Untuk paparan skrin mudah alih (Mobile view), buka modal pop-up secara automatik agar tidak perlu scroll ke bawah
+                if (window.innerWidth < 1024) {
+                    bukaPopup(no);
+                }
+            } else if (modSemasa === 'kuiz' && sediaMenjawab) {
+                semakJawapanKuiz(no);
+            }
+        }
+
+        function nyahaktifkanSemuaHotspot() {
+            for (let i = 1; i <= 10; i++) {
+                const hs = document.getElementById(`hotspot-${i}`);
+                if (hs) {
+                    hs.classList.remove('pulse-hotspot-active', 'bg-emerald-500', 'border-emerald-100');
+                    hs.classList.add('bg-red-500/90', 'pulse-hotspot');
+                }
+            }
+        }
+
+        function resetPemilihan() {
+            organDipilih = null;
+            nyahaktifkanSemuaHotspot();
+            document.getElementById('belajar-placeholder').classList.remove('hidden');
+            document.getElementById('belajar-content').classList.add('hidden');
+        }
+
+        // FUNGSI POPUP MODAL (Mesra Telefon Mudah Alih)
+        function bukaPopup(no) {
+            const data = organData[no];
+            document.getElementById('modal-badge').textContent = no;
+            document.getElementById('modal-title').textContent = data.nama;
+            document.getElementById('modal-fungsi').textContent = data.fungsi;
+            document.getElementById('modal-mekanikal').innerHTML = data.mekanikal;
+            document.getElementById('modal-kimia').innerHTML = data.kimia;
+
+            const extraBox = document.getElementById('modal-infotambahan-box');
+            if (data.infoTambahan) {
+                extraBox.classList.remove('hidden');
+                document.getElementById('modal-infotambahan').textContent = data.infoTambahan;
+            } else {
+                extraBox.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('popup-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function tutupPopup() {
+            const modal = document.getElementById('popup-modal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // FUNGSI MOD KUIZ INTERAKTIF
+        function mulaKuiz() {
+            // Sediakan 5 soalan secara rawak daripada bank soalan
+            const soalanSalinan = [...semuaSoalan];
+            kuizSoalanDipilih = [];
+            
+            while(kuizSoalanDipilih.length < 5 && soalanSalinan.length > 0) {
+                const indeksRawak = Math.floor(Math.random() * soalanSalinan.length);
+                kuizSoalanDipilih.push(soalanSalinan.splice(indeksRawak, 1)[0]);
+            }
+
+            soalanIndexSemasa = 0;
+            skorKuiz = 0;
+            
+            document.getElementById('kuiz-mula').classList.add('hidden');
+            document.getElementById('kuiz-tamat').classList.add('hidden');
+            document.getElementById('kuiz-aktif').classList.remove('hidden');
+            
+            sediakanSoalan();
+        }
+
+        function sediakanSoalan() {
+            nyahaktifkanSemuaHotspot();
+            sediaMenjawab = true;
+
+            // Bersihkan panel maklum balas
+            const feedback = document.getElementById('kuiz-feedback');
+            feedback.className = "hidden rounded-xl p-4 flex items-center gap-3 transition duration-300 transform scale-95 opacity-0";
+            
+            document.getElementById('btn-next').classList.add('hidden');
+
+            // Set soalan teks
+            const dataSoalan = kuizSoalanDipilih[soalanIndexSemasa];
+            document.getElementById('kuiz-soalan').textContent = dataSoalan.tanya;
+            
+            // Set maklumat soalan semasa
+            document.getElementById('kuiz-index').textContent = soalanIndexSemasa + 1;
+            document.getElementById('kuiz-skor').textContent = skorKuiz;
+            
+            // Kemaskini progress bar
+            const peratusProgress = ((soalanIndexSemasa + 1) / 5) * 100;
+            document.getElementById('kuiz-progress').style.width = `${peratusProgress}%`;
+        }
+
+        function semakJawapanKuiz(noOrganDipilih) {
+            if (!sediaMenjawab) return;
+            sediaMenjawab = false; // Elakkan klik berulang kali sebelum soalan seterusnya
+
+            const dataSoalan = kuizSoalanDipilih[soalanIndexSemasa];
+            const betul = (noOrganDipilih === dataSoalan.jawapanBetul);
+            
+            const feedback = document.getElementById('kuiz-feedback');
+            const fIcon = document.getElementById('feedback-icon');
+            const fTitle = document.getElementById('feedback-title');
+            const fDesc = document.getElementById('feedback-desc');
+
+            // Papar visual pada hotspot yang dipilih user
+            const hsPilihan = document.getElementById(`hotspot-${noOrganDipilih}`);
+            
+            // Highlight jawapan sebenar di peta
+            const hsBetul = document.getElementById(`hotspot-${dataSoalan.jawapanBetul}`);
+
+            if (betul) {
+                skorKuiz++;
+                document.getElementById('kuiz-skor').textContent = skorKuiz;
+
+                // Gaya Maklumbalas Betul
+                feedback.className = "flex bg-emerald-50 border border-emerald-200 rounded-xl p-4 items-center gap-3 transition-all duration-300 transform scale-100 opacity-100";
+                fIcon.className = "w-10 h-10 rounded-full flex items-center justify-center text-white text-lg bg-emerald-500 shadow-md shadow-emerald-100";
+                fIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                fTitle.className = "text-sm font-extrabold text-emerald-950";
+                fTitle.textContent = "Tahniah! Jawapan Betul.";
+                fDesc.className = "text-xs text-emerald-800";
+                fDesc.textContent = `Ya, organ itu ialah ${organData[dataSoalan.jawapanBetul].nama}.`;
+
+                if (hsPilihan) {
+                    hsPilihan.classList.add('pulse-hotspot-active');
+                    hsPilihan.style.setProperty('box-shadow', '0 0 0 12px rgba(16, 185, 129, 0.4)', 'important');
+                }
+            } else {
+                // Gaya Maklumbalas Salah
+                feedback.className = "flex bg-rose-50 border border-rose-200 rounded-xl p-4 items-center gap-3 transition-all duration-300 transform scale-100 opacity-100";
+                fIcon.className = "w-10 h-10 rounded-full flex items-center justify-center text-white text-lg bg-rose-500 shadow-md shadow-rose-100";
+                fIcon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                fTitle.className = "text-sm font-extrabold text-rose-950";
+                fTitle.textContent = "Oops! Kurang Tepat.";
+                fDesc.className = "text-xs text-rose-800";
+                fDesc.textContent = `Anda klik pada organ ${organData[noOrganDipilih].nama}. Jawapan sebenar ialah ${organData[dataSoalan.jawapanBetul].nama} (Label ${dataSoalan.jawapanBetul}).`;
+
+                // Merahkan hotspot yang salah dipencet
+                if (hsPilihan) {
+                    hsPilihan.classList.add('pulse-hotspot-active');
+                    hsPilihan.classList.remove('bg-red-500/90', 'pulse-hotspot');
+                    hsPilihan.classList.add('bg-rose-600', 'border-rose-100');
+                    hsPilihan.style.setProperty('box-shadow', '0 0 0 12px rgba(225, 29, 72, 0.4)', 'important');
+                }
+
+                // Tunjukkan warna hijau menyala pada hotspot jawapan yang betul
+                if (hsBetul) {
+                    hsBetul.classList.add('pulse-hotspot-active');
+                    hsBetul.classList.remove('bg-red-500/90', 'pulse-hotspot');
+                    hsBetul.classList.add('bg-emerald-500', 'border-emerald-100');
+                }
+            }
+
+            // Tampilkan butang soalan seterusnya
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function soalanSeterusnya() {
+            soalanIndexSemasa++;
+            if (soalanIndexSemasa < 5) {
+                sediakanSoalan();
+            } else {
+                tunjukkanKeputusanKuiz();
+            }
+        }
+
+        function tunjukkanKeputusanKuiz() {
+            document.getElementById('kuiz-aktif').classList.add('hidden');
+            
+            const tamatScreen = document.getElementById('kuiz-tamat');
+            tamatScreen.classList.remove('hidden');
+
+            const medal = document.getElementById('medal-container');
+            const heading = document.getElementById('score-heading');
+            const comment = document.getElementById('score-comment');
+
+            if (skorKuiz === 5) {
+                medal.className = "w-24 h-24 rounded-full flex items-center justify-center mb-4 text-white text-4xl bg-amber-500 shadow-lg shadow-amber-200 animate-pulse";
+                medal.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                heading.textContent = "Keputusan Sempurna! (5/5)";
+                comment.textContent = "Luar biasa! Anda adalah pakar dalam anatomi dan fungsi fisiologi sistem pencernaan manusia.";
+            } else if (skorKuiz >= 3) {
+                medal.className = "w-24 h-24 rounded-full flex items-center justify-center mb-4 text-white text-4xl bg-slate-400 shadow-lg shadow-slate-100";
+                medal.innerHTML = '<i class="fa-solid fa-award"></i>';
+                heading.textContent = `Keputusan Baik! (${skorKuiz}/5)`;
+                comment.textContent = "Tahniah! Anda sudah menguasai majoriti fungsi organ biologi ini. Cuba lagi sekali untuk skor sempurna!";
+            } else {
+                medal.className = "w-24 h-24 rounded-full flex items-center justify-center mb-4 text-white text-4xl bg-amber-700 shadow-lg shadow-amber-100";
+                medal.innerHTML = '<i class="fa-solid fa-book"></i>';
+                heading.textContent = `Teruskan Usaha! (${skorKuiz}/5)`;
+                comment.textContent = "Jangan putus asa. Anda boleh menyemak semula butiran organ dalam Mod Pembelajaran sebelum menguji minda semula.";
+            }
+        }
+
+        function tutupKuiz() {
+            document.getElementById('kuiz-aktif').classList.add('hidden');
+            document.getElementById('kuiz-tamat').classList.add('hidden');
+            document.getElementById('kuiz-mula').classList.remove('hidden');
+            nyahaktifkanSemuaHotspot();
+        }
+
+        // Jalankan permulaan secara lalai untuk memastikan pembersihan kelas berjalan lancar
+        window.onload = function() {
+            resetPemilihan();
+        };
+    </script>
+</body>
+</html>
